@@ -1,5 +1,7 @@
 import {
   Animation,
+  CalendarMonth,
+  Celebration,
   Instagram,
   Language,
   Photo,
@@ -82,7 +84,7 @@ const theme = createTheme({
 
 interface SocialLink {
   label: string;
-  url: string;
+  url?: string;
   icon: React.ReactNode;
   color: string;
 }
@@ -107,10 +109,26 @@ const socialLinks: SocialLink[] = [
     color: "#000000",
   },
   {
-    label: "Meet the team!",
+    label: "Meet the team",
+    url: "https://www.instagram.com/p/DQtuKWYCCnE",
+    icon: <Celebration />,
+    color: "#E4405F",
+  },
+
+  {
+    label: "Our chapter",
     url: "https://gdg.community.dev/gdg-on-campus-eotvos-lorand-university-budapest-hungary/",
     icon: <Language />,
     color: "#4285F4",
+  },
+];
+
+const upcomingEvents: SocialLink[] = [
+  {
+    label: "Google Summer of Code (Dec 6th, 2025)",
+    url: "https://www.instagram.com/gdg_elte",
+    icon: <CalendarMonth />,
+    color: "#0088cc",
   },
 ];
 
@@ -118,6 +136,12 @@ const recentEvents: SocialLink[] = [
   {
     label: "DevFest Budapest 2025 Recap",
     url: "https://drive.google.com/drive/folders/1ZuQa7gjrR8FNtHiCAxlKP0iUjRnvZOmm",
+    icon: <Photo />,
+    color: "#4285F4",
+  },
+  {
+    label: "Student Starter Pack 2025 Recap",
+    url: "// https://drive.google.com/drive/folders/12Y-_DUdOoLei5m4WS2VTnNlgFq00ip1B",
     icon: <Photo />,
     color: "#4285F4",
   },
@@ -218,7 +242,7 @@ function SocialLinkButton({ link }: { link: SocialLink }) {
               width: "80%",
             }}
           >
-            {link.url.replace(/^https?:\/\//, "")}
+            {link.url?.replace(/^https?:\/\//, "")}
           </Typography>
         </Box>
       </Box>
@@ -277,28 +301,45 @@ function AppContent() {
         <Container maxWidth="sm">
           <Box sx={{ py: 8, px: 2 }}>
             <Stack spacing={6}>
+              <Typography
+                textAlign={"center"}
+                variant="h1"
+                component="h1"
+                sx={{
+                  fontSize: { xs: "2.5rem", sm: "3.5rem" },
+                  mb: 2,
+                  minHeight: { xs: "3rem", sm: "4rem" },
+                }}
+              >
+                {reducedMotion ? (
+                  "GDGoC ELTE"
+                ) : (
+                  <TypeAnimation
+                    sequence={["GDGoC ELTE", 2000]}
+                    wrapper="span"
+                    cursor
+                    repeat={0}
+                    speed={50}
+                  />
+                )}
+              </Typography>
+
               <Box textAlign="center">
                 <Typography
-                  variant="h1"
-                  component="h1"
-                  sx={{
-                    fontSize: { xs: "2.5rem", sm: "3.5rem" },
-                    mb: 2,
-                    minHeight: { xs: "3rem", sm: "4rem" },
-                  }}
+                  variant="h5"
+                  color="textSecondary"
+                  sx={{ opacity: 0.8 }}
                 >
-                  {reducedMotion ? (
-                    "GDGoC ELTE"
-                  ) : (
-                    <TypeAnimation
-                      sequence={["GDGoC ELTE", 2000]}
-                      wrapper="span"
-                      cursor
-                      repeat={0}
-                      speed={50}
-                    />
-                  )}
+                  Upcoming events
                 </Typography>
+              </Box>
+              <Stack spacing={2}>
+                {upcomingEvents.map((link) => (
+                  <SocialLinkButton key={link.label} link={link} />
+                ))}
+              </Stack>
+
+              <Box textAlign="center">
                 <Typography
                   variant="h5"
                   color="textSecondary"
@@ -307,12 +348,12 @@ function AppContent() {
                   Connect with us
                 </Typography>
               </Box>
-
               <Stack spacing={2}>
                 {socialLinks.map((link) => (
                   <SocialLinkButton key={link.label} link={link} />
                 ))}
               </Stack>
+
               <Box textAlign="center">
                 <Typography
                   variant="h5"
@@ -349,7 +390,8 @@ function AppContent() {
                   sx={{
                     textAlign: "center",
                     fontStyle: "italic",
-                    whiteSpace: "nowrap",
+                    whiteSpace: "wrap",
+                    textWrap: "wrap",
                     px: 2,
                   }}
                 >
@@ -371,7 +413,11 @@ function AppContent() {
             backgroundColor: alpha(theme.palette.background.default, 0.85),
           })}
         >
-          <Typography variant="caption" color="textSecondary">
+          <Typography
+            variant="caption"
+            color="textSecondary"
+            sx={{ textWrap: "wrap" }}
+          >
             By GDGoC ELTE
           </Typography>
         </Box>
