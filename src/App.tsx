@@ -1,16 +1,21 @@
 import {
+  AppBar,
   Box,
   Container,
   CssBaseline,
+  IconButton,
   List,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Paper,
+  Slide,
   Stack,
   ThemeProvider,
+  Toolbar,
   Typography,
+  useScrollTrigger,
 } from "@mui/material";
 import {
   Telegram,
@@ -18,8 +23,10 @@ import {
   LinkedIn,
   GitHub,
   Language,
+  AccessibilityNew,
 } from "@mui/icons-material";
 import type { FC } from "react";
+import { useState } from "react";
 import { MainTheme as mainTheme } from "./theme";
 
 interface SocialLink {
@@ -56,10 +63,60 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
+interface HideOnScrollProps {
+  children: React.ReactElement;
+}
+
+const HideOnScroll: FC<HideOnScrollProps> = ({ children }) => {
+  const trigger = useScrollTrigger({
+    threshold: 100,
+  });
+
+  return (
+    <Slide appear={false} direction="down" in={!trigger}>
+      {children}
+    </Slide>
+  );
+};
+
 export const App: FC = () => {
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const toggleReducedMotion = () => {
+    setReducedMotion((prev) => !prev);
+  };
+
   return (
     <ThemeProvider theme={mainTheme}>
       <CssBaseline />
+      <HideOnScroll>
+        <AppBar
+          position="sticky"
+          color="default"
+          elevation={1}
+          sx={{
+            backdropFilter: "blur(8px)",
+            backgroundColor: "rgba(255, 255, 255, 0.8)",
+          }}
+        >
+          <Toolbar>
+            <Box sx={{ flexGrow: 1 }} />
+            <IconButton
+              onClick={toggleReducedMotion}
+              color={reducedMotion ? "primary" : "default"}
+              aria-label="Toggle reduced motion"
+              title={
+                reducedMotion
+                  ? "Reduced motion enabled"
+                  : "Enable reduced motion"
+              }
+            >
+              <AccessibilityNew />
+            </IconButton>
+          </Toolbar>
+        </AppBar>
+      </HideOnScroll>
+
       <Container maxWidth="sm">
         <Box padding={4}>
           <Stack spacing={4}>
@@ -83,6 +140,25 @@ export const App: FC = () => {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      sx={{
+                        overflow: "hidden",
+                        "& .MuiListItemText-primary": reducedMotion
+                          ? {}
+                          : {
+                              animation: `typewriter 2s steps(${link.label.length}) ${index * 0.3}s forwards`,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              width: "0",
+                              "@keyframes typewriter": {
+                                from: {
+                                  width: "0",
+                                },
+                                to: {
+                                  width: "100%",
+                                },
+                              },
+                            },
+                      }}
                     >
                       <ListItemText
                         primary={link.label}
