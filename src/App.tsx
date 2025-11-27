@@ -185,6 +185,7 @@ function GridBackground({ opacity }: { opacity: number }) {
 function SocialLinkButton({ link }: { link: SocialLink }) {
   return (
     <Button
+      disableRipple
       component="a"
       href={link.url}
       target="_blank"
