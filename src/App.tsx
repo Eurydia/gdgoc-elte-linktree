@@ -4,7 +4,6 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/space-mono/700.css";
 import {
   Animation,
-  CalendarMonth,
   Celebration,
   Instagram,
   Language,
@@ -28,6 +27,8 @@ import {
 import { useState, useTransition } from "react";
 import { Parallax, ParallaxProvider } from "react-scroll-parallax";
 import { TypeAnimation } from "react-type-animation";
+import { SocialLinkButton } from "./components/link-buttons";
+import type { SocialLink } from "./types";
 
 const theme = createTheme({
   colorSchemes: {
@@ -80,13 +81,6 @@ const theme = createTheme({
   },
 });
 
-interface SocialLink {
-  label: string;
-  url?: string;
-  icon: React.ReactNode;
-  color: string;
-}
-
 const socialLinks: SocialLink[] = [
   {
     label: "Join our Telegram",
@@ -136,14 +130,7 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
-const upcomingEvents: SocialLink[] = [
-  {
-    label: "Google Summer of Code (Dec 6th, 2025)",
-    url: "https://www.instagram.com/gdg_elte",
-    icon: <CalendarMonth />,
-    color: "#0088cc",
-  },
-];
+const upcomingEvents: SocialLink[] = [];
 
 const recentEvents: SocialLink[] = [
   {
@@ -171,7 +158,6 @@ const funnyRemarks = [
   "...Yeah",
 ];
 
-// Grid Background Component
 function GridBackground({ opacity }: { opacity: number }) {
   return (
     <Box
@@ -195,82 +181,6 @@ function GridBackground({ opacity }: { opacity: number }) {
   );
 }
 
-// Social Link Button Component
-function SocialLinkButton({ link }: { link: SocialLink }) {
-  return (
-    <Button
-      disableRipple
-      component="a"
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      variant="outlined"
-      size="large"
-      fullWidth
-      sx={(theme) => ({
-        borderColor: theme.palette.divider,
-        backgroundColor: alpha(theme.palette.background.paper, 0.8),
-        backdropFilter: "blur(12px)",
-        boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.04)}`,
-        color: theme.palette.text.primary,
-        transition: "all 0.2s ease",
-        "&:hover": {
-          borderColor: link.color,
-          backgroundColor: alpha(theme.palette.background.paper, 0.95),
-          boxShadow: `0 4px 24px ${alpha(
-            theme.palette.common.black,
-            0.08
-          )}, 0 0 0 1px ${alpha(link.color, 0.12)}`,
-          "& .link-icon": {
-            color: link.color,
-          },
-        },
-      })}
-    >
-      <Box
-        sx={{ display: "flex", alignItems: "center", width: "100%", gap: 2 }}
-      >
-        <Box
-          className="link-icon"
-          sx={(theme) => ({
-            display: "flex",
-            alignItems: "center",
-            color: theme.palette.text.secondary,
-            transition: "color 0.2s ease",
-          })}
-        >
-          {link.icon}
-        </Box>
-        <Box sx={{ textAlign: "left", flex: 1, width: "100%" }}>
-          <Typography
-            variant="body1"
-            component="span"
-            display="block"
-            sx={{ textWrap: "wrap", width: "80%" }}
-          >
-            {link.label}
-          </Typography>
-          <Typography
-            variant="caption"
-            color="textSecondary"
-            component="span"
-            display="block"
-            sx={{
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              width: "80%",
-            }}
-          >
-            {link.url?.replace(/^https?:\/\//, "")}
-          </Typography>
-        </Box>
-      </Box>
-    </Button>
-  );
-}
-
-// Main App Content (needs to be inside ThemeProvider to use useColorScheme)
 function AppContent() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -344,20 +254,24 @@ function AppContent() {
                 )}
               </Typography>
 
-              <Box textAlign="center">
-                <Typography
-                  variant="h5"
-                  color="textSecondary"
-                  sx={{ opacity: 0.8 }}
-                >
-                  Upcoming events
-                </Typography>
-              </Box>
-              <Stack spacing={2}>
-                {upcomingEvents.map((link) => (
-                  <SocialLinkButton key={link.label} link={link} />
-                ))}
-              </Stack>
+              {upcomingEvents.length > 0 && (
+                <>
+                  <Box textAlign="center">
+                    <Typography
+                      variant="h5"
+                      color="textSecondary"
+                      sx={{ opacity: 0.8 }}
+                    >
+                      Upcoming events
+                    </Typography>
+                  </Box>
+                  <Stack spacing={2}>
+                    {upcomingEvents.map((link, i) => (
+                      <SocialLinkButton key={i} {...link} />
+                    ))}
+                  </Stack>
+                </>
+              )}
 
               <Box textAlign="center">
                 <Typography
@@ -369,8 +283,8 @@ function AppContent() {
                 </Typography>
               </Box>
               <Stack spacing={2}>
-                {socialLinks.map((link) => (
-                  <SocialLinkButton key={link.label} link={link} />
+                {socialLinks.map((link, i) => (
+                  <SocialLinkButton key={i} {...link} />
                 ))}
               </Stack>
 
@@ -384,8 +298,8 @@ function AppContent() {
                 </Typography>
               </Box>
               <Stack spacing={2}>
-                {recentEvents.map((link) => (
-                  <SocialLinkButton key={link.label} link={link} />
+                {recentEvents.map((link, i) => (
+                  <SocialLinkButton key={i} {...link} />
                 ))}
               </Stack>
             </Stack>
