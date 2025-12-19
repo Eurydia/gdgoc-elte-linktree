@@ -3,7 +3,6 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/space-mono/700.css";
 import {
-  Animation,
   Celebration,
   Instagram,
   Language,
@@ -11,23 +10,21 @@ import {
   Telegram,
 } from "@mui/icons-material";
 import {
-  AppBar,
   Box,
-  Button,
   Container,
   CssBaseline,
   Stack,
   SvgIcon,
   ThemeProvider,
-  Toolbar,
-  Typography,
-  alpha,
   createTheme,
 } from "@mui/material";
 import { useState, useTransition } from "react";
-import { Parallax, ParallaxProvider } from "react-scroll-parallax";
-import { TypeAnimation } from "react-type-animation";
-import { SocialLinkButton } from "./components/link-buttons";
+import { ParallaxProvider } from "react-scroll-parallax";
+import { Footer } from "./components/footer";
+import { Header } from "./components/header";
+import { Hero } from "./components/hero";
+import { LinkSection } from "./components/link-section";
+import { Remarks } from "./components/remarks";
 import type { SocialLink } from "./types";
 
 const theme = createTheme({
@@ -196,168 +193,24 @@ function AppContent() {
       <CssBaseline />
       <GridBackground opacity={0.1} />
       <Box sx={{ position: "relative", zIndex: 1 }}>
-        <AppBar
-          position="static"
-          color="transparent"
-          elevation={0}
-          sx={(theme) => ({
-            backgroundColor: alpha(theme.palette.background.default, 0.85),
-            borderBottom: "1px solid",
-            borderColor: theme.palette.divider,
-          })}
-        >
-          <Toolbar>
-            <Box sx={{ flexGrow: 1 }} />
-            <Stack direction="row" spacing={1}>
-              <Button
-                onClick={handleToggleMotion}
-                color={reducedMotion ? "primary" : "inherit"}
-                startIcon={<Animation />}
-                size="small"
-                disabled={isPending}
-                sx={{
-                  opacity: reducedMotion ? 1 : 0.7,
-                  "&:hover": { opacity: 1 },
-                }}
-              >
-                <Typography variant="caption">
-                  {reducedMotion ? "Motion: Off" : "Motion: On"}
-                </Typography>
-              </Button>
-            </Stack>
-          </Toolbar>
-        </AppBar>
-
+        <Header
+          isPending={isPending}
+          reducedMotion={reducedMotion}
+          onMotionToggle={handleToggleMotion}
+        />
         <Container maxWidth="sm">
           <Box sx={{ py: 8, px: 2 }}>
             <Stack spacing={6}>
-              <Typography
-                textAlign={"center"}
-                variant="h1"
-                component="h1"
-                sx={{
-                  fontSize: { xs: "2.5rem", sm: "3.5rem" },
-                  mb: 2,
-                  minHeight: { xs: "3rem", sm: "4rem" },
-                }}
-              >
-                {reducedMotion ? (
-                  "GDGoC ELTE"
-                ) : (
-                  <TypeAnimation
-                    sequence={["GDGoC ELTE", 2000]}
-                    wrapper="span"
-                    cursor
-                    repeat={0}
-                    speed={50}
-                  />
-                )}
-              </Typography>
-
-              {upcomingEvents.length > 0 && (
-                <>
-                  <Box textAlign="center">
-                    <Typography
-                      variant="h5"
-                      color="textSecondary"
-                      sx={{ opacity: 0.8 }}
-                    >
-                      Upcoming events
-                    </Typography>
-                  </Box>
-                  <Stack spacing={2}>
-                    {upcomingEvents.map((link, i) => (
-                      <SocialLinkButton key={i} {...link} />
-                    ))}
-                  </Stack>
-                </>
-              )}
-
-              <Box textAlign="center">
-                <Typography
-                  variant="h5"
-                  color="textSecondary"
-                  sx={{ opacity: 0.8 }}
-                >
-                  Connect with us
-                </Typography>
-              </Box>
-              <Stack spacing={2}>
-                {socialLinks.map((link, i) => (
-                  <SocialLinkButton key={i} {...link} />
-                ))}
-              </Stack>
-
-              <Box textAlign="center">
-                <Typography
-                  variant="h5"
-                  color="textSecondary"
-                  sx={{ opacity: 0.8 }}
-                >
-                  Recent events
-                </Typography>
-              </Box>
-              <Stack spacing={2}>
-                {recentEvents.map((link, i) => (
-                  <SocialLinkButton key={i} {...link} />
-                ))}
-              </Stack>
+              <Hero reducedMotion={reducedMotion} />
+              <LinkSection label={"Upcoming events"} items={upcomingEvents} />
+              <LinkSection label={"Connect with us"} items={socialLinks} />
+              <LinkSection label={"Recent events"} items={recentEvents} />
             </Stack>
           </Box>
         </Container>
 
-        <Box sx={{ overflow: "hidden" }}>
-          {funnyRemarks.map((remark) => (
-            <Box
-              key={remark}
-              sx={{
-                minHeight: "100vh",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Parallax
-                opacity={[0.4, 1, "easeInOut"]}
-                disabled={reducedMotion}
-              >
-                <Typography
-                  variant="h5"
-                  color="textSecondary"
-                  sx={{
-                    textAlign: "center",
-                    fontStyle: "italic",
-                    whiteSpace: "wrap",
-                    textWrap: "wrap",
-                    px: 2,
-                  }}
-                >
-                  {remark}
-                </Typography>
-              </Parallax>
-            </Box>
-          ))}
-        </Box>
-
-        <Box
-          component="footer"
-          sx={(theme) => ({
-            py: 4,
-            textAlign: "center",
-            borderTop: "1px solid",
-            borderColor: theme.palette.divider,
-            backdropFilter: "blur(16px)",
-            backgroundColor: alpha(theme.palette.background.default, 0.85),
-          })}
-        >
-          <Typography
-            variant="caption"
-            color="textSecondary"
-            sx={{ textWrap: "wrap" }}
-          >
-            By GDGoC ELTE
-          </Typography>
-        </Box>
+        <Remarks reducedMotion={reducedMotion} items={funnyRemarks} />
+        <Footer />
       </Box>
     </ParallaxProvider>
   );
